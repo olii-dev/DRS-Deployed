@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DRS Dashboard • F1 Fan Live</title>
+  <meta name="description" content="Live F1 fan dashboard: sessions, live timing snapshot, driver info using OpenF1 API." />
+  <link rel="preconnect" href="https://api.openf1.org" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><text y='50%' x='50%' dominant-baseline='middle' text-anchor='middle' font-size='48'>🏎️</text></svg>">
+</head>
+<body>
+  <header class="app-header">
+    <div class="branding">
+      <span class="logo" aria-hidden="true">🏎️</span>
+      <h1>DRS Dashboard</h1>
+    </div>
+    <div class="header-tools">
+      <div id="seasonYear" class="pill"></div>
+      <div id="utcClock" class="clock" aria-label="Current UTC time" title="Current UTC time"></div>
+      <button id="themeToggle" class="btn subtle" aria-label="Toggle theme">🌗</button>
+  <a href="https://openf1.org" target="_blank" rel="noopener" class="api-badge" title="Powered by OpenF1 API">OpenF1 API</a>
+    </div>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Dashboard sections">
+  <button class="tab active" data-tab="standings" role="tab" aria-selected="true">Overview</button>
+  <button class="tab" data-tab="season" role="tab" aria-selected="false">Season</button>
+    <button class="tab" data-tab="race" role="tab" aria-selected="false">Race</button>
+    <button class="tab" data-tab="drivers" role="tab" aria-selected="false">Drivers</button>
+    <button class="tab" data-tab="settings" role="tab" aria-selected="false">Settings</button>
+  </nav>
+  <main>
+  <!-- Overview Section -->
+    <section id="panel-standings" class="panel active" role="tabpanel" aria-labelledby="tab-standings">
+      <div class="grid two">
+        <div class="card" id="driverStandingsCard">
+          <h2>Live Top 3</h2>
+          <div class="table-wrap" id="driverStandingsWrap" aria-live="polite">Waiting for data…</div>
+        </div>
+        <div class="card" id="constructorStandingsCard">
+          <h2>Last Race Top 3</h2>
+          <div class="table-wrap" id="constructorStandingsWrap" aria-live="polite">Loading…</div>
+        </div>
+      </div>
+      <div class="grid two" style="margin-top:var(--space-l);">
+        <div class="card" id="nextRaceCard">
+          <h2>Next Race</h2>
+          <div id="nextRaceContent" class="stack compact" aria-live="polite"></div>
+        </div>
+        <div class="card" id="seasonProgressCard">
+          <h2>Season Progress</h2>
+          <div id="seasonProgressContent" class="stack small"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Race Section -->
+    <section id="panel-season" class="panel" role="tabpanel" aria-labelledby="tab-season">
+      <div class="grid two">
+        <div class="card">
+          <h2>Provisional Championship</h2>
+          <p class="small muted">Derived from finished race classifications via OpenF1 (points: 25-18-15-12-10-8-6-4-2-1).</p>
+          <div id="seasonStandings" class="table-wrap" aria-live="polite">Not loaded yet.</div>
+        </div>
+        <div class="card">
+          <h2>Race Summary</h2>
+          <div id="seasonNextRace" class="stack small" aria-live="polite"></div>
+          <hr />
+          <h3 class="small-heading">Completed Races & Winners</h3>
+          <div id="seasonRaceWinners" class="stack small" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Race Section -->
+    <section id="panel-race" class="panel" role="tabpanel" aria-labelledby="tab-race">
+      <div class="grid two">
+        <div class="card">
+          <h2>Current / Upcoming Sessions</h2>
+          <div id="raceSessions" class="stack" aria-live="polite"></div>
+        </div>
+        <div class="card">
+          <h2>Live Timing</h2>
+          <p class="muted small">Positions from OpenF1 (refresh configurable).</p>
+          <div id="liveTiming" class="table-wrap" aria-live="polite"></div>
+          <div class="actions-row">
+            <button id="refreshLive" class="btn">Refresh Now</button>
+            <label class="small"><input type="checkbox" id="autoRefreshToggle" checked /> Auto refresh</label>
+            <span id="nextRefreshLabel" class="small muted"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Drivers Section -->
+    <section id="panel-drivers" class="panel" role="tabpanel" aria-labelledby="tab-drivers">
+      <div class="card">
+        <h2>Driver Directory</h2>
+        <div class="toolbar">
+          <input id="driverSearch" type="search" placeholder="Search drivers (name / code / number)" aria-label="Search drivers" />
+          <select id="nationalityFilter" aria-label="Filter by nationality">
+            <option value="">All Nationalities</option>
+          </select>
+        </div>
+        <div id="driversList" class="driver-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Settings Section -->
+    <section id="panel-settings" class="panel" role="tabpanel" aria-labelledby="tab-settings">
+      <div class="card">
+        <h2>Settings & About</h2>
+        <form id="settingsForm" class="settings-form">
+          <label>Auto-refresh interval (seconds)
+            <input type="number" id="settingInterval" min="10" step="5" value="60" />
+          </label>
+          <label><input type="checkbox" id="settingCache" checked /> Enable API response cache</label>
+          <label><input type="checkbox" id="settingCompact" /> Compact tables</label>
+          <button class="btn" type="submit">Save Settings</button>
+          <span id="settingsStatus" class="small"></span>
+        </form>
+        <div class="about">
+      <p>Built with plain HTML, CSS & JS. Data courtesy of <a href="https://openf1.org" target="_blank" rel="noopener">OpenF1 API</a>. Not affiliated with Formula 1.</p>
+          <p>Source timeframe: Season <span id="aboutSeason"></span>. Local time offset: <span id="localOffset"></span>.</p>
+          <details>
+            <summary>Planned Enhancements</summary>
+            <ul class="small">
+        <li>Driver pace trends</li>
+        <li>Sector / tyre overlays</li>
+        <li>Driver comparison</li>
+        <li>PWA offline shell</li>
+            </ul>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="app-footer small muted">
+    <span>&copy; <span id="yearCopy"></span> DRS Dashboard (Fan Project)</span>
+  <span>Data: OpenF1 API</span>
+    <span><a href="https://github.com/olii-dev/DRS-Deployed" target="_blank" rel="noopener">GitHub Repo</a></span>
+  </footer>
+
+  <template id="tmpl-driver-card">
+    <article class="driver-card" data-code="">
+      <header><span class="flag" data-flag=""></span><h3 class="name"></h3></header>
+      <div class="meta small"></div>
+      <div class="stats"></div>
+    </article>
+  </template>
+
+  <div id="toast" role="status" aria-live="polite" class="toast hidden"></div>
+  <script src="script.js" defer></script>
+</body>
+</html>
