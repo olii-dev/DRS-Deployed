@@ -168,7 +168,7 @@
       .slice(0,3)
       .forEach(r=>{
         const tr=el('tr');
-        tr.innerHTML=`<td>${r.position}</td><td>${r.driver_number}</td><td>${r.broadcast_name||''}</td><td>${r.gap_to_leader||''}</td>`;
+        tr.innerHTML=`<td>${r.position}</td><td>${r.driver_number}</td><td>${driverName(r.driver_number, r.broadcast_name||'')}</td><td>${r.gap_to_leader||''}</td>`;
         tbody.appendChild(tr);
       });
     if(!tbody.children.length) tbody.innerHTML='<tr><td colspan="4">No data</td></tr>';
@@ -305,7 +305,7 @@
       const latest={}; data.forEach(d=> latest[d.driver_number]=d);
       Object.values(latest).filter(r=>r.position).sort((a,b)=>a.position-b.position).forEach(r=>{
         const tr = el('tr');
-        tr.innerHTML = `<td>${r.position}</td><td>${r.driver_number||''}</td><td>${r.broadcast_name||''}</td><td>${r.gap_to_leader||''}</td><td>${r.tyre_compound||''}</td><td>${r.last_lap_time||''}</td><td>${r.best_lap_time||''}</td><td>${r.sector1_time||''}</td><td>${r.sector2_time||''}</td><td>${r.sector3_time||''}</td>`;
+        tr.innerHTML = `<td>${r.position}</td><td>${r.driver_number||''}</td><td>${driverName(r.driver_number, r.broadcast_name||'')}</td><td>${r.gap_to_leader||''}</td><td>${r.tyre_compound||''}</td><td>${r.last_lap_time||''}</td><td>${r.best_lap_time||''}</td><td>${r.sector1_time||''}</td><td>${r.sector2_time||''}</td><td>${r.sector3_time||''}</td>`;
         tbody.appendChild(tr);
       });
     }
@@ -361,9 +361,10 @@
   }
 
   function populateNationalityFilter() {
-    const select = qs('#nationalityFilter');
-    const nats = [...new Set(state.drivers.map(d=>d.nationality))].sort();
-    nats.forEach(n => { const o = el('option'); o.value = n; o.textContent = n; select.appendChild(o); });
+  const select = qs('#nationalityFilter');
+  select.innerHTML = '<option value="">All Nationalities</option>';
+  const nats = [...new Set(state.drivers.map(d=>d.nationality))].sort();
+  nats.forEach(n => { const o = el('option'); o.value = n; o.textContent = n; select.appendChild(o); });
   }
 
   function renderDrivers() {
