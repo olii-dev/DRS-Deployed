@@ -61,6 +61,7 @@
           <h2>Provisional Championship</h2>
           <p class="small muted">Derived from finished race classifications via OpenF1 (points: 25-18-15-12-10-8-6-4-2-1).</p>
           <div id="seasonStandings" class="table-wrap" aria-live="polite">Not loaded yet.</div>
+          
         </div>
         <div class="card">
           <h2>Race Summary</h2>
@@ -94,16 +95,7 @@
 
     <!-- Drivers Section -->
     <section id="panel-drivers" class="panel" role="tabpanel" aria-labelledby="tab-drivers">
-      <div class="card">
-        <h2>Driver Directory</h2>
-        <div class="toolbar">
-          <input id="driverSearch" type="search" placeholder="Search drivers (name / code / number)" aria-label="Search drivers" />
-          <select id="nationalityFilter" aria-label="Filter by nationality">
-            <option value="">All Nationalities</option>
-          </select>
-        </div>
-        <div id="driversList" class="driver-grid" aria-live="polite"></div>
-      </div>
+  <!-- Driver Directory removed -->
     </section>
 
     <!-- Settings Section -->
@@ -142,11 +134,7 @@
   </footer>
 
   <template id="tmpl-driver-card">
-    <article class="driver-card" data-code="">
-      <header><span class="flag" data-flag=""></span><h3 class="name"></h3></header>
-      <div class="meta small"></div>
-      <div class="stats"></div>
-    </article>
+    
   </template>
 
   <div id="toast" role="status" aria-live="polite" class="toast hidden"></div>

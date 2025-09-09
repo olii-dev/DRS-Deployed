@@ -218,7 +218,12 @@
 
   function renderSeasonStandings() {
     const wrap = qs('#seasonStandings'); if(!wrap) return;
-    if (!state.seasonPoints || !Object.keys(state.seasonPoints).length) { wrap.textContent = 'No completed races yet.'; return; }
+    const legendWrap = qs('#seasonDriverLegend');
+    if (!state.seasonPoints || !Object.keys(state.seasonPoints).length) {
+      wrap.textContent = 'No completed races yet.';
+      if (legendWrap) legendWrap.textContent = '';
+      return;
+    }
     const rows = Object.values(state.seasonPoints).sort((a,b)=> b.points - a.points || b.wins - a.wins);
     const table = el('table','table');
     table.innerHTML = '<thead><tr><th>P</th><th>#</th><th>Driver</th><th>Pts</th><th>Wins</th></tr></thead>';
@@ -230,6 +235,12 @@
     });
     table.appendChild(tbody);
     wrap.innerHTML=''; wrap.appendChild(table);
+
+    // Driver legend: number = name, sorted by number
+    if (legendWrap) {
+      const drivers = state.drivers.slice().sort((a,b)=>parseInt(a.number)-parseInt(b.number));
+      legendWrap.innerHTML = drivers.map(d => `<span style="display:inline-block;min-width:3em;">#${d.number} = ${d.given} ${d.family}</span>`).join(' &nbsp; ');
+    }
   }
 
   function renderSeasonRaceSummary() {
